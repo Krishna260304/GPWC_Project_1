@@ -91,6 +91,9 @@ int main()
     float spawnTimer = 0.0f;
     float spawnInterval = 1.5f;
     float baseEnemySpeed = 200.0f;
+    float roadSpeed = 320.0f;
+    float roadOffset = 0.0f;
+    const float lanes[] = {175.0f, 350.0f, 525.0f};
     int score = 0;
     int speedLevel = 1;
     float gameTime = 0.0f;
@@ -112,16 +115,19 @@ int main()
             speedLevel = 1;
             spawnInterval = 2.0f;
             baseEnemySpeed = 150.0f;
+            roadSpeed = 180.0f;
             break;
         case MEDIUM:
             speedLevel = 2;
             spawnInterval = 1.5f;
             baseEnemySpeed = 250.0f;
+            roadSpeed = 280.0f;
             break;
         case HARD:
             speedLevel = 3;
             spawnInterval = 1.0f;
             baseEnemySpeed = 350.0f;
+            roadSpeed = 380.0f;
             break;
         }
     };
@@ -132,6 +138,7 @@ int main()
         gameTime = 0.0f;
         spawnTimer = 0.0f;
         enemies.clear();
+        roadOffset = 0.0f;
         player.reset();
         applyDifficultySettings();
         state = PLAYING;
@@ -159,7 +166,7 @@ int main()
 
     while (window.isOpen())
     {
-        float dt = clock.restart().asSeconds();
+        Time dt = clock.restart();
         Event event;
 
         while (window.pollEvent(event))
@@ -199,7 +206,12 @@ int main()
 
         if (state == PLAYING)
         {
-            gameTime += dt;
+            gameTime += dt.asSeconds();
+            roadOffset += roadSpeed * dt.asSeconds();
+            if (roadOffset >= 80.0f)
+            {
+                roadOffset -= 80.0f;
+            }
             if (gameTime > 10.0f)
             {
                 baseEnemySpeed += 25.0f;
@@ -208,13 +220,13 @@ int main()
             }
 
             player.update(dt);
-            spawnTimer += dt;
+            spawnTimer += dt.asSeconds();
 
             if (spawnTimer >= spawnInterval)
             {
                 spawnTimer = 0.0f;
-                float lanes[] = {175.0f, 350.0f, 525.0f};
-                float startX = lanes[rand() % 3];
+                int laneIndex = rand() % 3;
+                float startX = lanes[laneIndex];
                 float speedVariation = static_cast<float>(rand() % 60 - 30);
                 int texIndex = rand() % 5;
 
@@ -263,15 +275,15 @@ int main()
             road.setFillColor(Color::Black);
             window.draw(road);
 
-            for (int i = 0; i < 600; i += 80)
+            for (float y = -80.0f + roadOffset; y < 680.0f; y += 80.0f)
             {
                 RectangleShape line1(Vector2f(10.0f, 40.0f));
-                line1.setPosition(310.0f, static_cast<float>(i));
+                line1.setPosition(310.0f, y);
                 line1.setFillColor(Color::White);
                 window.draw(line1);
 
                 RectangleShape line2(Vector2f(10.0f, 40.0f));
-                line2.setPosition(480.0f, static_cast<float>(i));
+                line2.setPosition(480.0f, y);
                 line2.setFillColor(Color::White);
                 window.draw(line2);
             }

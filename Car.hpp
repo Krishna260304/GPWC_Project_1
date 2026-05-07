@@ -1,25 +1,26 @@
 #include <SFML/Graphics.hpp>
+using namespace sf;
 
 class Car
 {
 protected:
-    sf::Sprite sprite;
-    sf::Texture texture;
+    Sprite sprite;
+    Texture texture;
     float speed = 0.0f;
 
 public:
 
-    void update(float dt)
+    void update(Time &dt)
     {
         (void)dt;
     }
 
-    const sf::Sprite &getSprite() const
+    const Sprite &getSprite() const
     {
         return sprite;
     }
 
-    sf::FloatRect getBounds() const
+    FloatRect getBounds() const
     {
         return sprite.getGlobalBounds();
     }

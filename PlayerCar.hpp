@@ -1,5 +1,7 @@
 #include "Car.hpp"
 
+using namespace sf;
+
 class PlayerCar : public Car
 {
 public:
@@ -14,15 +16,21 @@ public:
         }
     }
 
-    void update(float dt)
+    void update(Time &dt)
     {
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A))
+        if (Keyboard::isKeyPressed(Keyboard::Left) || Keyboard::isKeyPressed(Keyboard::A))
         {
-            sprite.move(-speed * dt, 0.0f);
+            float x = sprite.getPosition().x;
+            float y = sprite.getPosition().y;
+            x = x - (speed * dt.asSeconds());
+            sprite.setPosition(x, y);
         }
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D))
+        if (Keyboard::isKeyPressed(Keyboard::Right) || Keyboard::isKeyPressed(Keyboard::D))
         {
-            sprite.move(speed * dt, 0.0f);
+            float x = sprite.getPosition().x;
+            float y = sprite.getPosition().y;
+            x = x + (speed * dt.asSeconds());
+            sprite.setPosition(x, y);
         }
 
         if (sprite.getPosition().x < 150.0f)
